@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Tracker - Monitoramento Diário</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-bg: #000;
+            --secondary-bg: #121212;
+            --accent-color: #caff00;
+            --text-color: #fff;
+            --border-color: #333;
+            --completed-bg: #1a3d1a;
+            --input-bg: #222;
+            --button-bg: #1a3d1a;
+            --timer-bg: #caff00;
+            --timer-text: #000;
+            --tab-inactive: #1a1a1a;
+        }
+        
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 15px;
+            padding-bottom: 100px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        h1 {
+            color: var(--accent-color);
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: #aaa;
+            font-size: 1rem;
+        }
+        
+        .days-tabs {
+            display: flex;
+            overflow-x: auto;
+            margin-bottom: 20px;
+            padding-bottom: 5px;
+            gap: 5px;
+            scrollbar-width: none;
+        }
+        
+        .days-tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .day-tab {
+            min-width: 120px;
+            padding: 15px 10px;
+            text-align: center;
+            background-color: var(--tab-inactive);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .day-tab.active {
+            background-color: var(--accent-color);
+            color: #000;
+        }
+        
+        .day-tab i {
+            font-size: 1.5rem;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background-color: var(--secondary-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .exercise-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .exercise-name {
+            background-color: transparent;
+            border: none;
+            border-bottom: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            font-size: 1.3rem;
+            font-weight: bold;
+            flex: 1;
+            padding: 8px;
+            margin-right: 15px;
+            outline: none;
+        }
+        
+        .sets-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .sets-table th {
+            text-align: left;
+            padding: 12px 10px;
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .sets-table td {
+            padding: 15px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .sets-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .set-row {
+            transition: background-color 0.3s;
+        }
+        
+        .set-row.completed {
+            background-color: var(--completed-bg);
+        }
+        
+        .set-type {
+            color: var(--accent-color);
+            font-weight: bold;
+            width: 25%;
+        }
+        
+        input[type="number"] {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--accent-color);
+            padding: 12px;
+            width: 90%;
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            gap: 15px;
+        }
+        
+        button {
+            background-color: var(--button-bg);
+            color: var(--accent-color);
+            border: none;
+            border-radius: 50px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        
+        button i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-3px);
+        }
+        
+        .add-exercise-btn {
+            background-color: var(--accent-color);
+            color: #000;
+            width: 100%;
+            margin: 20px 0;
+            padding: 18px;
+            font-size: 1.2rem;
+        }
+        
+        .timer-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: var(--timer-bg);
+            color: var(--timer-text);
+            padding: 20px;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.6rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .muscle-group {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .complete-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .day-title {
+            text-align: center;
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            margin: 15px 0;
+            padding: 10px;
+            border-bottom: 1px solid #333;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .day-tab {
+                min-width: 100px;
+                padding: 12px 8px;
+                font-size: 0.9rem;
+            }
+            
+            .day-tab i {
+                font-size: 1.2rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .sets-table th, .sets-table td {
+                padding: 10px 5px;
+            }
+            
+            input[type="number"] {
+                padding: 10px;
+                width: 85%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .day-tab {
+                min-width: 80px;
+                padding: 10px 5px;
+                font-size: 0.8rem;
+            }
+            
+            .day-tab i {
+                font-size: 1rem;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .exercise-name {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-dumbbell"></i> GYM TRACKER</h1>
+            <p class="subtitle">Organize seus treinos por dia da semana</p>
+        </header>
+        
+        <div class="days-tabs" id="daysTabs">
+            <div class="day-tab active" data-day="monday">
+                <i class="fas fa-calendar-day"></i>
+                <span>Segunda</span>
+            </div>
+            <div class="day-tab" data-day="tuesday">
+                <i class="fas fa-calendar-day"></i>
+                <span>Terça</span>
+            </div>
+            <div class="day-tab" data-day="wednesday">
+                <i class="fas fa-calendar-day"></i>
+                <span>Quarta</span>
+            </div>
+            <div class="day-tab" data-day="thursday">
+                <i class="fas fa-calendar-day"></i>
+                <span>Quinta</span>
+            </div>
+            <div class="day-tab" data-day="friday">
+                <i class="fas fa-calendar-day"></i>
+                <span>Sexta</span>
+            </div>
+            <div class="day-tab" data-day="saturday">
+                <i class="fas fa-calendar-day"></i>
+                <span>Sábado</span>
+            </div>
+            <div class="day-tab" data-day="sunday">
+                <i class="fas fa-calendar-day"></i>
+                <span>Domingo</span>
+            </div>
+        </div>
+        
+        <!-- Conteúdo para Segunda-feira -->
+        <div class="tab-content active" id="mondayContent">
+            <div class="day-title">Treino de Segunda-feira</div>
+            <div id="mondayExercises"></div>
+            <button class="add-exercise-btn" data-day="monday">
+                <i class="fas fa-plus-circle"></i> Adicionar Exercício
+            </button>
+        </div>
+        
+        <!-- Conteúdo para Terça-feira -->
+        <div class="tab-content" id="tuesdayContent">
+            <div class="day-title">Treino de Terça-feira</div>
+            <div id="tuesdayExercises"></div>
+            <button class="add-exercise-btn" data-day="tuesday">
+                <i class="fas fa-plus-circle"></i> Adicionar Exercício
+            </button>
+        </div>
+        
+        <!-- Conteúdo para Quarta-feira -->
+        <div class="tab-content" id="wednesdayContent">
+            <div class="day-title">Treino de Quarta-feira</div>
+            <div id="wednesdayExercises"></div>
+            <button class="add-exercise-btn" data-day="wednesday">
+                <i class="fas fa-plus-circle"></i> Adicionar Exercício
+            </button>
+        </div>
+        
+        <!-- Conteúdo para Quinta-feira -->
+        <div class="tab-content" id="thursdayContent">
+            <div class="day-title">Treino de Quinta-feira</div>
+            <div id="thursdayExercises"></div>
+            <button class="add-exercise-btn" data-day="thursday">
+                <i class="fas fa-plus-circle"></i> Adicionar Exercício
+            </button>
+        </div>
+        
+        <!-- Conteúdo para Sexta-feira -->
+        <div class="tab-content" id="fridayContent">
+            <div class="day-title">Treino de Sexta-feira</div>
+            <div id="fridayExercises"></div>
+            <button class="add-exercise-btn" data-day="friday">
+                <i class="fas fa-plus-circle"></i> Adicionar Exercício
+            </button>
+        </div>
+        
+        <!-- Conteúdo para Sábado -->
+        <div class="tab-content" id="saturdayContent">
+            <div class="day-title">Treino de Sábado</div>
+            <div id="saturdayExercises"></div>
+            <button class="add-exercise-btn" data-day="saturday">
+                <i class="fas fa-plus-circle"></i> Adicionar Exercício
+            </button>
+        </div>
+        
+        <!-- Conteúdo para Domingo -->
+        <div class="tab-content" id="sundayContent">
+            <div class="day-title">Treino de Domingo</div>
+            <div id="sundayExercises"></div>
+            <button class="add-exercise-btn" data-day="sunday">
+                <i class="fas fa-plus-circle"></i> Adicionar Exercício
+            </button>
+        </div>
+        
+        <div id="timer" class="timer-container hidden">
+            90
+        </div>
+    </div>
+    
+    <audio id="alarmSound" src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3"></audio>
+    
+    <script>
+        // Estado global do aplicativo
+        const state = {
+            days: {
+                monday: [],
+                tuesday: [],
+                wednesday: [],
+                thursday: [],
+                friday: [],
+                saturday: [],
+                sunday: []
+            },
+            restTimer: null,
+            restTimeLeft: 0,
+            currentDay: 'monday'
+        };
+        
+        // Elementos do DOM
+        const DOM = {
+            daysTabs: document.getElementById('daysTabs'),
+            timer: document.getElementById('timer'),
+            alarmSound: document.getElementById('alarmSound')
+        };
+        
+        // Funções do aplicativo
+        const app = {
+            init: function() {
+                this.loadData();
+                this.setupEventListeners();
+                this.renderAllDays();
+                this.addExampleExercises();
+            },
+            
+            loadData: function() {
+                // Tentar carregar dados do localStorage
+                const savedData = localStorage.getItem('gymTrackerData');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    state.days = data.days || state.days;
+                }
+            },
+            
+            saveData: function() {
+                localStorage.setItem('gymTrackerData', JSON.stringify({
+                    days: state.days
+                }));
+            },
+            
+            setupEventListeners: function() {
+                // Event listeners para as abas de dias
+                DOM.daysTabs.addEventListener('click', (e) => {
+                    const dayTab = e.target.closest('.day-tab');
+                    if (dayTab) {
+                        const day = dayTab.dataset.day;
+                        this.switchDay(day);
+                    }
+                });
+                
+                // Event delegation para botões de adicionar exercício
+                document.body.addEventListener('click', (e) => {
+                    if (e.target.closest('.add-exercise-btn')) {
+                        const day = e.target.closest('.add-exercise-btn').dataset.day;
+                        this.addExercise(day);
+                    }
+                    
+                    if (e.target.closest('.complete-btn')) {
+                        const exerciseId = e.target.closest('.card').dataset.id;
+                        const setId = e.target.closest('tr').dataset.id;
+                        const day = e.target.closest('.tab-content').id.replace('Content', '');
+                        this.completeSet(day, exerciseId, setId);
+                    }
+                    
+                    if (e.target.closest('.add-set-btn')) {
+                        const exerciseId = e.target.closest('.card').dataset.id;
+                        const day = e.target.closest('.tab-content').id.replace('Content', '');
+                        this.addSet(day, exerciseId);
+                    }
+                    
+                    if (e.target.closest('.remove-exercise-btn')) {
+                        const exerciseId = e.target.closest('.card').dataset.id;
+                        const day = e.target.closest('.tab-content').id.replace('Content', '');
+                        this.removeExercise(day, exerciseId);
+                    }
+                });
+            },
+            
+            switchDay: function(day) {
+                // Atualizar estado atual
+                state.currentDay = day;
+                
+                // Atualizar tabs visuais
+                document.querySelectorAll('.day-tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.day === day);
+                });
+                
+                // Mostrar conteúdo correspondente
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.toggle('active', content.id === `${day}Content`);
+                });
+            },
+            
+            addExampleExercises: function() {
+                // Adicionar exemplos apenas se não houver dados salvos
+                if (localStorage.getItem('gymTrackerData')) return;
+                
+                // Segunda - Peito e Tríceps
+                this.addExercise('monday', {
+                    name: 'Supino Reto',
+                    muscleGroup: 'Peito'
+                });
+                
+                this.addExercise('monday', {
+                    name: 'Supino Inclinado',
+                    muscleGroup: 'Peito'
+                });
+                
+                this.addExercise('monday', {
+                    name: 'Tríceps Corda',
+                    muscleGroup: 'Tríceps'
+                });
+                
+                // Terça - Costas e Bíceps
+                this.addExercise('tuesday', {
+                    name: 'Remada Curvada',
+                    muscleGroup: 'Costas'
+                });
+                
+                this.addExercise('tuesday', {
+                    name: 'Puxada Frente',
+                    muscleGroup: 'Costas'
+                });
+                
+                this.addExercise('tuesday', {
+                    name: 'Rosca Direta',
+                    muscleGroup: 'Bíceps'
+                });
+                
+                // Quarta - Pernas
+                this.addExercise('wednesday', {
+                    name: 'Agachamento Livre',
+                    muscleGroup: 'Pernas'
+                });
+                
+                this.addExercise('wednesday', {
+                    name: 'Leg Press',
+                    muscleGroup: 'Pernas'
+                });
+                
+                this.addExercise('wednesday', {
+                    name: 'Panturrilha Sentado',
+                    muscleGroup: 'Pernas'
+                });
+                
+                // Quinta - Ombros
+                this.addExercise('thursday', {
+                    name: 'Desenvolvimento Halteres',
+                    muscleGroup: 'Ombros'
+                });
+                
+                this.addExercise('thursday', {
+                    name: 'Elevação Lateral',
+                    muscleGroup: 'Ombros'
+                });
+                
+                // Sexta - Braços
+                this.addExercise('friday', {
+                    name: 'Rosca Scott',
+                    muscleGroup: 'Bíceps'
+                });
+                
+                this.addExercise('friday', {
+                    name: 'Tríceps Testa',
+                    muscleGroup: 'Tríceps'
+                });
+                
+                // Sábado - Cardio
+                this.addExercise('saturday', {
+                    name: 'Esteira',
+                    muscleGroup: 'Cardio'
+                });
+                
+                this.addExercise('saturday', {
+                    name: 'Bicicleta',
+                    muscleGroup: 'Cardio'
+                });
+                
+                // Domingo - Descanso
+                // Não adiciona exercícios
+            },
+            
+            addExercise: function(day, options = {}) {
+                const newExercise = {
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    name: options.name || 'Novo Exercício',
+                    muscleGroup: options.muscleGroup || '',
+                    sets: [
+                        { id: 1, reps: '', weight: '', completed: false, type: 'warmup' },
+                        { id: 2, reps: '', weight: '', completed: false, type: 'working' },
+                        { id: 3, reps: '', weight: '', completed: false, type: 'working' },
+                        { id: 4, reps: '', weight: '', completed: false, type: 'working' }
+                    ]
+                };
+                
+                state.days[day].push(newExercise);
+                this.renderDay(day);
+                this.saveData();
+            },
+            
+            addSet: function(day, exerciseId) {
+                const exercise = state.days[day].find(e => e.id === parseInt(exerciseId));
+                if (exercise) {
+                    const lastSetId = exercise.sets[exercise.sets.length - 1].id;
+                    exercise.sets.push({
+                        id: lastSetId + 1,
+                        reps: '',
+                        weight: '',
+                        completed: false,
+                        type: 'working'
+                    });
+                    
+                    this.renderDay(day);
+                    this.saveData();
+                }
+            },
+            
+            removeExercise: function(day, exerciseId) {
+                state.days[day] = state.days[day].filter(e => e.id !== parseInt(exerciseId));
+                this.renderDay(day);
+                this.saveData();
+            },
+            
+            completeSet: function(day, exerciseId, setId) {
+                const exercise = state.days[day].find(e => e.id === parseInt(exerciseId));
+                if (exercise) {
+                    const set = exercise.sets.find(s => s.id === parseInt(setId));
+                    if (set) {
+                        set.completed = !set.completed;
+                        if (set.completed) {
+                            this.startRestTimer();
+                        }
+                        this.renderDay(day);
+                        this.saveData();
+                    }
+                }
+            },
+            
+            startRestTimer: function() {
+                // Cancelar timer existente
+                if (state.restTimer) {
+                    clearInterval(state.restTimer);
+                }
+                
+                state.restTimeLeft = 90;
+                DOM.timer.textContent = state.restTimeLeft;
+                DOM.timer.classList.remove('hidden');
+                
+                state.restTimer = setInterval(() => {
+                    state.restTimeLeft--;
+                    DOM.timer.textContent = state.restTimeLeft;
+                    
+                    if (state.restTimeLeft <= 0) {
+                        clearInterval(state.restTimer);
+                        DOM.timer.classList.add('hidden');
+                        this.playAlarm();
+                    }
+                }, 1000);
+            },
+            
+            playAlarm: function() {
+                DOM.alarmSound.currentTime = 0;
+                DOM.alarmSound.play();
+                
+                // Vibração para dispositivos móveis
+                if (navigator.vibrate) {
+                    navigator.vibrate([500, 200, 500]);
+                }
+            },
+            
+            renderAllDays: function() {
+                for (const day in state.days) {
+                    this.renderDay(day);
+                }
+            },
+            
+            renderDay: function(day) {
+                const container = document.getElementById(`${day}Exercises`);
+                if (!container) return;
+                
+                container.innerHTML = '';
+                
+                if (state.days[day].length === 0) {
+                    container.innerHTML = `
+                        <div class="card no-exercises">
+                            <p>Nenhum exercício adicionado para este dia</p>
+                            <p style="margin-top: 10px; font-size: 0.9em; color: #777;">
+                                Clique no botão abaixo para adicionar exercícios
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                state.days[day].forEach(exercise => {
+                    const exerciseElement = document.createElement('div');
+                    exerciseElement.className = 'card';
+                    exerciseElement.dataset.id = exercise.id;
+                    
+                    // Construir a tabela de séries
+                    let setsHTML = '';
+                    exercise.sets.forEach(set => {
+                        setsHTML += `
+                        <tr class="set-row ${set.completed ? 'completed' : ''}" data-id="${set.id}">
+                            <td class="set-type">
+                                ${set.type === 'warmup' ? 'Aquecimento' : `Série ${set.id - 1}`}
+                            </td>
+                            <td>
+                                <input type="number" min="0" value="${set.reps}" placeholder="Reps">
+                            </td>
+                            <td>
+                                <input type="number" min="0" step="0.5" value="${set.weight}" placeholder="Kg">
+                            </td>
+                            <td>
+                                <button class="complete-btn">
+                                    <i class="fas fa-${set.completed ? 'check-circle' : 'circle'}"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        `;
+                    });
+                    
+                    exerciseElement.innerHTML = `
+                        <div class="exercise-header">
+                            <input type="text" class="exercise-name" value="${exercise.name}" 
+                                placeholder="Nome do Exercício">
+                            <div class="muscle-group">${exercise.muscleGroup}</div>
+                        </div>
+                        
+                        <table class="sets-table">
+                            <thead>
+                                <tr>
+                                    <th>Série</th>
+                                    <th>Repetições</th>
+                                    <th>Peso (kg)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${setsHTML}
+                            </tbody>
+                        </table>
+                        
+                        <div class="buttons">
+                            <button class="add-set-btn">
+                                <i class="fas fa-plus"></i> Adicionar Série
+                            </button>
+                            <button class="remove-exercise-btn">
+                                <i class="fas fa-trash"></i> Remover Exercício
+                            </button>
+                        </div>
+                    `;
+                    
+                    container.appendChild(exerciseElement);
+                    
+                    // Adicionar event listeners para o nome do exercício
+                    const nameInput = exerciseElement.querySelector('.exercise-name');
+                    nameInput.addEventListener('change', (e) => {
+                        exercise.name = e.target.value;
+                        this.saveData();
+                    });
+                    
+                    // Adicionar event listeners para os inputs de repetições e peso
+                    const repInputs = exerciseElement.querySelectorAll('tbody tr');
+                    repInputs.forEach((row, index) => {
+                        const inputs = row.querySelectorAll('input');
+                        
+                        inputs[0].addEventListener('change', (e) => {
+                            exercise.sets[index].reps = e.target.value;
+                            this.saveData();
+                        });
+                        
+                        inputs[1].addEventListener('change', (e) => {
+                            exercise.sets[index].weight = e.target.value;
+                            this.saveData();
+                        });
+                    });
+                });
+            }
+        };
+        
+        // Inicializar o aplicativo
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
